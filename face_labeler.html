@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Face ID Labeler</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .controls {
+            margin-bottom: 30px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+        }
+        
+        .file-input {
+            margin-right: 15px;
+        }
+        
+        .file-input input[type="file"] {
+            display: none;
+        }
+        
+        .file-input label {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            display: inline-block;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .file-input label:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .merge-input label {
+            background: linear-gradient(45deg, #dc3545, #fd7e14);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            display: inline-block;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+        }
+        
+        .merge-input label:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(220, 53, 69, 0.4);
+        }
+        
+        .btn {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+        }
+        
+        .btn:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .faces-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .face-item {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .face-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+            border-color: #667eea;
+        }
+        
+        .face-item img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border: 3px solid #f8f9fa;
+            transition: all 0.3s ease;
+        }
+        
+        .face-item:hover img {
+            border-color: #667eea;
+        }
+        
+        .face-info {
+            text-align: center;
+        }
+        
+        .face-filename {
+            font-size: 0.9em;
+            color: #6c757d;
+            margin-bottom: 10px;
+            word-break: break-all;
+            background: #f8f9fa;
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+        
+        .face-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .current-id {
+            background: linear-gradient(45deg, #ffc107, #fd7e14);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        
+        select {
+            padding: 10px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1em;
+            background: white;
+            transition: all 0.3s ease;
+        }
+        
+        select:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .new-label-input {
+            padding: 10px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+        
+        .new-label-input:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .json-output {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 20px;
+            border: 2px solid #4a5568;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .stat-item {
+            background: linear-gradient(45deg, #17a2b8, #20c997);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(23, 162, 184, 0.3);
+        }
+        
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+        }
+        
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #e9ecef;
+            border-radius: 3px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #28a745, #20c997);
+            transition: width 0.3s ease;
+            border-radius: 3px;
+        }
+        
+        .filter-controls {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        
+        .filter-btn {
+            background: #f8f9fa;
+            border: 2px solid #dee2e6;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .filter-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        
+        .search-input {
+            padding: 8px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 20px;
+            width: 200px;
+            transition: all 0.3s ease;
+        }
+        
+        .search-input:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .merge-status {
+            background: linear-gradient(45deg, #17a2b8, #20c997);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            margin: 10px 0;
+            text-align: center;
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            .faces-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+                gap: 15px;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .stats {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎭 Face ID Labeler</h1>
+        
+        <div class="controls">
+            <div class="file-input merge-input">
+                <label for="mergeInput">📄 merge.json Yükle</label>
+                <input type="file" id="mergeInput" accept=".json">
+            </div>
+            <div class="file-input">
+                <label for="folderInput">📂 Cropped Klasörünü Seç</label>
+                <input type="file" id="folderInput" webkitdirectory multiple accept="image/*">
+            </div>
+            <button class="btn" onclick="generateMergeJson()" disabled id="generateBtn">
+                📄 merge.json Oluştur
+            </button>
+        </div>
+        
+        <div class="merge-status" id="mergeStatus"></div>
+        
+        <div class="stats" id="stats" style="display: none;">
+            <div class="stat-item">
+                <div class="stat-value" id="totalFaces">0</div>
+                <div class="stat-label">Toplam Yüz</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="labeledFaces">0</div>
+                <div class="stat-label">Etiketlenen</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="uniqueLabels">0</div>
+                <div class="stat-label">Benzersiz Etiket</div>
+            </div>
+        </div>
+        
+        <div class="progress-bar" id="progressContainer" style="display: none;">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        
+        <div class="filter-controls" id="filterControls" style="display: none;">
+            <input type="text" class="search-input" placeholder="🔍 Yüz ara..." id="searchInput">
+            <button class="filter-btn active" onclick="filterFaces('all')">Tümü</button>
+            <button class="filter-btn" onclick="filterFaces('labeled')">Etiketlenen</button>
+            <button class="filter-btn" onclick="filterFaces('unlabeled')">Etiketlenmemiş</button>
+        </div>
+        
+        <div class="faces-grid" id="facesContainer"></div>
+        
+        <div class="json-output" id="jsonOutput" style="display: none;"></div>
+    </div>
+
+    <script>
+        let faces = [];
+        let mergeData = {};
+        let loadedMergeData = {};
+        let availableLabels = new Set();
+        let currentFilter = 'all';
+        let searchTerm = '';
+
+        document.getElementById('folderInput').addEventListener('change', handleFolderSelect);
+        document.getElementById('mergeInput').addEventListener('change', handleMergeFileSelect);
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            searchTerm = e.target.value.toLowerCase();
+            renderFaces();
+        });
+
+        function handleMergeFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    loadedMergeData = JSON.parse(e.target.result);
+                    
+                    // Yüklenen merge.json'dan etiketleri availableLabels'a ekle
+                    availableLabels.clear();
+                    Object.keys(loadedMergeData).forEach(label => {
+                        availableLabels.add(label);
+                    });
+                    
+                    // Durum mesajı göster
+                    const statusDiv = document.getElementById('mergeStatus');
+                    statusDiv.style.display = 'block';
+                    statusDiv.textContent = `✅ merge.json yüklendi - ${Object.keys(loadedMergeData).length} etiket bulundu`;
+                    
+                    console.log('Yüklenen merge.json:', loadedMergeData);
+                    console.log('Mevcut etiketler:', Array.from(availableLabels));
+                    
+                    // Eğer yüzler zaten yüklüyse, render'ı güncelle
+                    if (faces.length > 0) {
+                        renderFaces();
+                    }
+                } catch (error) {
+                    alert('JSON dosyası okunamadı! Lütfen geçerli bir merge.json dosyası seçin.');
+                    console.error('JSON parse error:', error);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function handleFolderSelect(event) {
+            const files = Array.from(event.target.files);
+            faces = [];
+            
+            // Sadece resim dosyalarını filtrele
+            const imageFiles = files.filter(file => {
+                const ext = file.name.toLowerCase().split('.').pop();
+                return ['jpg', 'jpeg', 'png', 'bmp', 'tiff', 'webp'].includes(ext);
+            });
+
+            if (imageFiles.length === 0) {
+                alert('Seçilen klasörde resim dosyası bulunamadı!');
+                return;
+            }
+
+            // Her resim için ID çıkar ve grupla
+            const idGroups = {};
+            
+            imageFiles.forEach(file => {
+                const fileName = file.name;
+                // id_1134_20250423_174001_face3.jpg formatından id_1134'ü çıkar
+                const match = fileName.match(/^(id_\d+)_/);
+                const currentId = match ? match[1] : 'unknown';
+                
+                if (!idGroups[currentId]) {
+                    idGroups[currentId] = [];
+                }
+                
+                idGroups[currentId].push({
+                    file: file,
+                    fileName: fileName,
+                    currentId: currentId,
+                    url: URL.createObjectURL(file)
+                });
+            });
+
+            // Her ID grubu için sadece bir adet representative seç
+            faces = [];
+            Object.keys(idGroups).forEach(idKey => {
+                const group = idGroups[idKey];
+                // İlk resmi representative olarak seç
+                const representative = group[0];
+                representative.newLabel = findExistingLabel(representative.currentId) || '';
+                representative.groupSize = group.length;
+                representative.allFiles = group; // Tüm dosyaları sakla
+                faces.push(representative);
+            });
+
+            document.getElementById('generateBtn').disabled = false;
+            document.getElementById('stats').style.display = 'flex';
+            document.getElementById('progressContainer').style.display = 'block';
+            document.getElementById('filterControls').style.display = 'flex';
+            
+            updateStats();
+            renderFaces();
+        }
+
+        function findExistingLabel(currentId) {
+            // Yüklenen merge.json'da bu ID'yi hangi etiketin içinde bulabiliriz?
+            for (let label in loadedMergeData) {
+                if (loadedMergeData[label].includes(currentId)) {
+                    return label;
+                }
+            }
+            return null;
+        }
+
+        function renderFaces() {
+            const container = document.getElementById('facesContainer');
+            let filteredFaces = faces;
+
+            // Arama filtresi
+            if (searchTerm) {
+                filteredFaces = filteredFaces.filter(face => 
+                    face.fileName.toLowerCase().includes(searchTerm) ||
+                    face.currentId.toLowerCase().includes(searchTerm) ||
+                    (face.newLabel && face.newLabel.toLowerCase().includes(searchTerm))
+                );
+            }
+
+            // Durum filtresi
+            if (currentFilter === 'labeled') {
+                filteredFaces = filteredFaces.filter(face => face.newLabel && face.newLabel.trim() !== '');
+            } else if (currentFilter === 'unlabeled') {
+                filteredFaces = filteredFaces.filter(face => !face.newLabel || face.newLabel.trim() === '');
+            }
+
+            container.innerHTML = '';
+
+            filteredFaces.forEach((face, index) => {
+                const faceDiv = document.createElement('div');
+                faceDiv.className = 'face-item';
+                
+                const isLabeled = face.newLabel && face.newLabel.trim() !== '';
+                const faceIndex = faces.indexOf(face);
+                
+                faceDiv.innerHTML = `
+                    <img src="${face.url}" alt="${face.fileName}">
+                    <div class="face-info">
+                        <div class="face-filename">${face.fileName} ${face.groupSize > 1 ? `(+${face.groupSize-1} resim)` : ''}</div>
+                        <div class="current-id">Mevcut ID: ${face.currentId}</div>
+                        ${isLabeled ? `<div class="current-id" style="background: linear-gradient(45deg, #28a745, #20c997);">Etiket: ${face.newLabel}</div>` : ''}
+                        <div class="face-controls" ${isLabeled ? 'style="display: none;"' : ''}>
+                            <select onchange="updateLabel(${faceIndex}, this.value)">
+                                <option value="">-- Etiket Seç --</option>
+                                ${Array.from(availableLabels).sort().map(label => 
+                                    `<option value="${label}" ${face.newLabel === label ? 'selected' : ''}>${label}</option>`
+                                ).join('')}
+                            </select>
+                            <input type="text" 
+                                   class="new-label-input" 
+                                   placeholder="Yeni etiket gir..."
+                                   onchange="addNewLabel(${faceIndex}, this.value)"
+                                   onkeypress="if(event.key==='Enter') addNewLabel(${faceIndex}, this.value)">
+                        </div>
+                        ${isLabeled ? `<button class="btn" style="margin-top: 10px; padding: 8px 16px; font-size: 0.9em;" onclick="resetLabel(${faceIndex})">🔄 Sıfırla</button>` : ''}
+                    </div>
+                `;
+                
+                container.appendChild(faceDiv);
+            });
+        }
+
+        function updateLabel(faceIndex, newLabel) {
+            if (newLabel && faces[faceIndex]) {
+                faces[faceIndex].newLabel = newLabel;
+                updateStats();
+                updateProgress();
+                renderFaces(); // Etiketlenen yüzü gizlemek için yeniden render et
+            }
+        }
+
+        function addNewLabel(faceIndex, newLabel) {
+            if (newLabel && newLabel.trim() && faces[faceIndex]) {
+                newLabel = newLabel.trim();
+                faces[faceIndex].newLabel = newLabel;
+                availableLabels.add(newLabel);
+                updateStats();
+                updateProgress();
+                renderFaces(); // Yeni label'ı dropdown'lara eklemek için
+            }
+        }
+
+        function resetLabel(faceIndex) {
+            if (faces[faceIndex]) {
+                faces[faceIndex].newLabel = '';
+                updateStats();
+                updateProgress();
+                renderFaces();
+            }
+        }
+
+        function updateStats() {
+            const totalFaces = faces.length;
+            const labeledFaces = faces.filter(face => face.newLabel && face.newLabel.trim() !== '').length;
+            const uniqueLabels = new Set(faces.filter(face => face.newLabel && face.newLabel.trim() !== '').map(face => face.newLabel)).size;
+
+            document.getElementById('totalFaces').textContent = totalFaces;
+            document.getElementById('labeledFaces').textContent = labeledFaces;
+            document.getElementById('uniqueLabels').textContent = uniqueLabels;
+        }
+
+        function updateProgress() {
+            const totalFaces = faces.length;
+            const labeledFaces = faces.filter(face => face.newLabel && face.newLabel.trim() !== '').length;
+            const progress = totalFaces > 0 ? (labeledFaces / totalFaces) * 100 : 0;
+            
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function filterFaces(filterType) {
+            currentFilter = filterType;
+            
+            // Buton durumlarını güncelle
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            renderFaces();
+        }
+
+        function generateMergeJson() {
+            // Yüklenen merge.json'u başlangıç noktası olarak kullan
+            mergeData = JSON.parse(JSON.stringify(loadedMergeData));
+            
+            // Yeni etiketlenmiş yüzleri işle
+            faces.forEach(face => {
+                if (face.newLabel && face.newLabel.trim() !== '') {
+                    // Önce bu ID'yi tüm etiketlerden kaldır
+                    Object.keys(mergeData).forEach(label => {
+                        mergeData[label] = mergeData[label].filter(id => id !== face.currentId);
+                        // Boş kalan etiketleri sil
+                        if (mergeData[label].length === 0) {
+                            delete mergeData[label];
+                        }
+                    });
+                    
+                    // Yeni etikete ekle
+                    if (!mergeData[face.newLabel]) {
+                        mergeData[face.newLabel] = [];
+                    }
+                    if (!mergeData[face.newLabel].includes(face.currentId)) {
+                        mergeData[face.newLabel].push(face.currentId);
+                    }
+                }
+            });
+
+            document.getElementById('jsonOutput').style.display = 'block';
+            document.getElementById('jsonOutput').textContent = JSON.stringify(mergeData, null, 2);
+            
+            console.log('Oluşturulan merge.json:', mergeData);
+        }
+
+        // Sayfa kapatılırken URL'leri temizle
+        window.addEventListener('beforeunload', () => {
+            faces.forEach(face => {
+                if (face.url) {
+                    URL.revokeObjectURL(face.url);
+                }
+                // Grup içindeki diğer dosyaların URL'lerini de temizle
+                if (face.allFiles) {
+                    face.allFiles.forEach(file => {
+                        if (file.url && file.url !== face.url) {
+                            URL.revokeObjectURL(file.url);
+                        }
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
